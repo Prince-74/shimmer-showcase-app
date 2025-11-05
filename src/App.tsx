@@ -11,6 +11,10 @@ import Home from "./pages/Home";
 import DoctorDetail from "./pages/DoctorDetail";
 import Pharmacy from "./pages/Pharmacy";
 import Profile from "./pages/Profile";
+import SymptomChecker from "./pages/SymptomChecker";
+import ReportAnalyzer from "./pages/ReportAnalyzer";
+import MedicationAssistant from "./pages/MedicationAssistant";
+import HealthRecords from "./pages/HealthRecords";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -32,6 +36,10 @@ const App = () => (
           <Route path="/pharmacy" element={<Pharmacy />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/bookings" element={<Home />} />
+          <Route path="/symptom-checker" element={<SymptomChecker />} />
+          <Route path="/report-analyzer" element={<ReportAnalyzer />} />
+          <Route path="/medication-assistant" element={<MedicationAssistant />} />
+          <Route path="/health-records" element={<HealthRecords />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

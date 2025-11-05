@@ -62,7 +62,8 @@ const Pharmacy = () => {
 
       {/* Products */}
       <div className="px-6 mt-6">
-        <h2 className="text-lg font-bold mb-4">Popular Products</h2>
+        <h2 className="text-lg font-bold mb-4">💊 Available Medicines</h2>
+        <p className="text-sm text-muted-foreground mb-4">Search or scan prescription to find medicines</p>
         <div className="grid grid-cols-2 gap-4">
           {products.map((product) => (
             <Card key={product.id} className="p-4 shadow-card">
