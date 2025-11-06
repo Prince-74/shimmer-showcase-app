@@ -14,16 +14,177 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      announcements: {
+        Row: {
+          created_at: string | null
+          description: string
+          expires_at: string | null
+          id: string
+          priority: string | null
+          title: string
+        }
+        Insert: {
+          created_at?: string | null
+          description: string
+          expires_at?: string | null
+          id?: string
+          priority?: string | null
+          title: string
+        }
+        Update: {
+          created_at?: string | null
+          description?: string
+          expires_at?: string | null
+          id?: string
+          priority?: string | null
+          title?: string
+        }
+        Relationships: []
+      }
+      appointments: {
+        Row: {
+          ai_triage_summary: string | null
+          appointment_date: string
+          consultation_type: string | null
+          created_at: string | null
+          doctor_id: string
+          id: string
+          patient_id: string
+          reason: string | null
+          status: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          ai_triage_summary?: string | null
+          appointment_date: string
+          consultation_type?: string | null
+          created_at?: string | null
+          doctor_id: string
+          id?: string
+          patient_id: string
+          reason?: string | null
+          status?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          ai_triage_summary?: string | null
+          appointment_date?: string
+          consultation_type?: string | null
+          created_at?: string | null
+          doctor_id?: string
+          id?: string
+          patient_id?: string
+          reason?: string | null
+          status?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      doctor_profiles: {
+        Row: {
+          available_for_video: boolean | null
+          available_for_voice: boolean | null
+          consultation_fee: number | null
+          created_at: string | null
+          experience_years: number | null
+          id: string
+          languages: string[] | null
+          location: string | null
+          rating: number | null
+          specialty: string
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          available_for_video?: boolean | null
+          available_for_voice?: boolean | null
+          consultation_fee?: number | null
+          created_at?: string | null
+          experience_years?: number | null
+          id?: string
+          languages?: string[] | null
+          location?: string | null
+          rating?: number | null
+          specialty: string
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          available_for_video?: boolean | null
+          available_for_voice?: boolean | null
+          consultation_fee?: number | null
+          created_at?: string | null
+          experience_years?: number | null
+          id?: string
+          languages?: string[] | null
+          location?: string | null
+          rating?: number | null
+          specialty?: string
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string | null
+          full_name: string | null
+          id: string
+          phone: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string | null
+          full_name?: string | null
+          id: string
+          phone?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string | null
+          full_name?: string | null
+          id?: string
+          phone?: string | null
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "patient" | "doctor"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +311,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["patient", "doctor"],
+    },
   },
 } as const
