@@ -1,4 +1,4 @@
-import { Bell, Search, Stethoscope, FileText, Pill, Phone, FolderOpen, Upload } from "lucide-react";
+import { Bell, Search, Stethoscope, FileText, Pill, Phone, FolderOpen, Upload, MessageCircle } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -9,13 +9,15 @@ import { useNavigate } from "react-router-dom";
 import doctorFemale from "@/assets/doctor-female.jpg";
 import doctorMale from "@/assets/doctor-male.jpg";
 
+const botUsername = import.meta.env.VITE_TELEGRAM_BOT_USERNAME as string | undefined;
+
 const quickActions = [
   { icon: Stethoscope, label: "Check Symptoms", path: "/symptom-checker", color: "text-sky-500" },
   { icon: Upload, label: "Upload Report", path: "/report-analyzer", color: "text-green-500" },
   { icon: Phone, label: "Consult Doctor", path: "/home", color: "text-blue-500" },
   { icon: Pill, label: "Find Medicines", path: "/pharmacy", color: "text-purple-500" },
   { icon: FolderOpen, label: "My Records", path: "/health-records", color: "text-orange-500" },
-];
+] as const;
 
 const doctors = [
   {
@@ -100,6 +102,20 @@ const Home = () => {
               <span className="text-xs text-center font-medium leading-tight">{action.label}</span>
             </Card>
           ))}
+          {botUsername && (
+            <a
+              href={`https://t.me/${botUsername}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <Card className="p-4 flex flex-col items-center gap-2 cursor-pointer hover:shadow-card-hover transition-smooth">
+                <div className="w-12 h-12 bg-secondary rounded-full flex items-center justify-center">
+                  <MessageCircle className="w-6 h-6 text-sky-600" />
+                </div>
+                <span className="text-xs text-center font-medium leading-tight">Telegram Bot</span>
+              </Card>
+            </a>
+          )}
         </div>
 
         {/* Health Tip */}
