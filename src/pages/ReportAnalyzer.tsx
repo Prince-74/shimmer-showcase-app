@@ -3,23 +3,45 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
 import BottomNav from "@/components/BottomNav";
-import { useState } from "react";
+import { useState, useRef } from "react";
+
+interface AnalysisResult {
+  text: string;
+  summary: string;
+  parameters: { name: string; value: string; status: string }[];
+  issues?: string[];
+}
 
 const ReportAnalyzer = () => {
   const navigate = useNavigate();
-  const [analysis, setAnalysis] = useState<any>(null);
+  const [analysis, setAnalysis] = useState<AnalysisResult | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const handleFileUpload = () => {
-    // Mock analysis result
-    setAnalysis({
-      text: "Blood test report from 2024-01-15. Patient: John Doe",
-      summary: "All values are within normal range. Hemoglobin slightly elevated but acceptable.",
-      parameters: [
-        { name: "Hemoglobin", value: "15.2 g/dL", status: "normal" },
-        { name: "WBC Count", value: "7,500/μL", status: "normal" },
-        { name: "Blood Sugar", value: "95 mg/dL", status: "normal" },
-      ],
-    });
+  const handleChooseFile = () => fileInputRef.current?.click();
+
+  const onFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setError(null);
+    setAnalysis(null);
+    setLoading(true);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const res = await fetch(`${import.meta.env.VITE_API_BASE || ""}/api/analyze-report`, {
+        method: "POST",
+        body: form,
+      });
+      if (!res.ok) throw new Error(await res.text());
+      const data = await res.json();
+      setAnalysis(data);
+    } catch (err: any) {
+      setError(err?.message || "Analysis failed");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -40,7 +62,14 @@ const ReportAnalyzer = () => {
 
       {/* Upload Area */}
       <div className="px-6 mt-6">
-        <Card className="p-8 shadow-card mb-6 border-2 border-dashed border-border hover:border-primary transition-smooth cursor-pointer">
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".pdf,.png,.jpg,.jpeg,.webp"
+          className="hidden"
+          onChange={onFileSelected}
+        />
+        <Card className="p-8 shadow-card mb-6 border-2 border-dashed border-border hover:border-primary transition-smooth cursor-pointer" onClick={handleChooseFile}>
           <div className="flex flex-col items-center gap-4 text-center">
             <div className="w-16 h-16 bg-secondary rounded-full flex items-center justify-center">
               <Upload className="w-8 h-8 text-primary" />
@@ -51,9 +80,15 @@ const ReportAnalyzer = () => {
                 Drop PDF or image files here, or click to browse
               </p>
             </div>
-            <Button onClick={handleFileUpload}>Choose File</Button>
+            <Button onClick={handleChooseFile} disabled={loading}>{loading ? "Analyzing..." : "Choose File"}</Button>
           </div>
         </Card>
+
+        {error && (
+          <Card className="p-4 mb-4 border-red-200 bg-red-50">
+            <p className="text-sm text-red-700">{error}</p>
+          </Card>
+        )}
 
         {/* Analysis Results */}
         {analysis && (
@@ -63,7 +98,7 @@ const ReportAnalyzer = () => {
                 <FileText className="w-5 h-5 text-primary" />
                 <h3 className="font-bold">Extracted Medical Text</h3>
               </div>
-              <p className="text-sm text-muted-foreground">{analysis.text}</p>
+              <p className="text-sm text-muted-foreground whitespace-pre-wrap">{analysis.text}</p>
             </Card>
 
             <Card className="p-5 shadow-md bg-sky-blue-light">
@@ -74,7 +109,7 @@ const ReportAnalyzer = () => {
             <Card className="p-5 shadow-md">
               <h3 className="font-bold mb-4">Detected Parameters</h3>
               <div className="space-y-3">
-                {analysis.parameters.map((param: any, idx: number) => (
+                {analysis.parameters.map((param, idx) => (
                   <div
                     key={idx}
                     className="flex items-center justify-between p-3 bg-secondary rounded-xl"
@@ -84,9 +119,7 @@ const ReportAnalyzer = () => {
                       <p className="text-sm text-muted-foreground">{param.value}</p>
                     </div>
                     <div
-                      className={`w-3 h-3 rounded-full ${
-                        param.status === "normal" ? "bg-green-500" : "bg-red-500"
-                      }`}
+                      className={`w-3 h-3 rounded-full ${param.status === "normal" ? "bg-green-500" : param.status === "high" ? "bg-red-500" : param.status === "low" ? "bg-yellow-500" : "bg-gray-400"}`}
                     />
                   </div>
                 ))}
