@@ -1,54 +1,60 @@
-import { Bell, Search, Stethoscope, FileText, Pill, Phone, FolderOpen, Upload } from "lucide-react";
+import { Bell, Search, Stethoscope, Upload, Phone, Pill, FolderOpen, AlertCircle, Megaphone } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import DoctorCard from "@/components/DoctorCard";
 import BottomNav from "@/components/BottomNav";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import { useNavigate } from "react-router-dom";
-import doctorFemale from "@/assets/doctor-female.jpg";
-import doctorMale from "@/assets/doctor-male.jpg";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Badge } from "@/components/ui/badge";
 
 const quickActions = [
   { icon: Stethoscope, label: "Check Symptoms", path: "/symptom-checker", color: "text-sky-500" },
   { icon: Upload, label: "Upload Report", path: "/report-analyzer", color: "text-green-500" },
-  { icon: Phone, label: "Consult Doctor", path: "/home", color: "text-blue-500" },
+  { icon: Phone, label: "Consult Doctor", path: "/consult-doctor", color: "text-blue-500" },
   { icon: Pill, label: "Find Medicines", path: "/pharmacy", color: "text-purple-500" },
   { icon: FolderOpen, label: "My Records", path: "/health-records", color: "text-orange-500" },
 ];
 
-const doctors = [
-  {
-    id: "1",
-    name: "Dr. Yasmine",
-    specialty: "Cardiologist",
-    image: doctorFemale,
-    rating: 4.8,
-    location: "New York Medical Center",
-    distance: "2.5km",
-  },
-  {
-    id: "2",
-    name: "Dr. Michael",
-    specialty: "Neurologist",
-    image: doctorMale,
-    rating: 4.9,
-    location: "City Health Clinic",
-    distance: "1.8km",
-  },
-  {
-    id: "3",
-    name: "Dr. Sarah",
-    specialty: "Pediatrician",
-    image: doctorFemale,
-    rating: 4.7,
-    location: "Children's Hospital",
-    distance: "3.2km",
-  },
-];
+interface Announcement {
+  id: string;
+  title: string;
+  description: string;
+  priority: string;
+  created_at: string;
+}
 
 const Home = () => {
   const navigate = useNavigate();
+  const [announcements, setAnnouncements] = useState<Announcement[]>([]);
+
+  useEffect(() => {
+    fetchAnnouncements();
+  }, []);
+
+  const fetchAnnouncements = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('announcements')
+        .select('*')
+        .order('created_at', { ascending: false })
+        .limit(3);
+
+      if (error) throw error;
+      setAnnouncements(data || []);
+    } catch (error) {
+      console.error('Error fetching announcements:', error);
+    }
+  };
+
+  const getPriorityColor = (priority: string) => {
+    switch (priority) {
+      case 'high': return 'bg-red-500';
+      case 'medium': return 'bg-yellow-500';
+      case 'low': return 'bg-green-500';
+      default: return 'bg-gray-500';
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background pb-24">
@@ -111,22 +117,41 @@ const Home = () => {
         </Card>
       </div>
 
-      {/* Top Doctors */}
+      {/* Top Announcements */}
       <div className="px-6 mt-6">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-xl font-bold">Top Doctors</h2>
-          <button className="text-sm text-primary font-medium">See all</button>
+          <h2 className="text-xl font-bold">Important Announcements</h2>
+          <Megaphone className="w-6 h-6 text-accent" />
         </div>
 
-        <div className="space-y-4">
-          {doctors.map((doctor) => (
-            <DoctorCard
-              key={doctor.id}
-              {...doctor}
-              onClick={() => navigate(`/doctor/${doctor.id}`)}
-            />
-          ))}
-        </div>
+        {announcements.length === 0 ? (
+          <Card className="p-6 text-center">
+            <AlertCircle className="w-12 h-12 mx-auto text-muted-foreground mb-2" />
+            <p className="text-muted-foreground">No announcements at this time</p>
+          </Card>
+        ) : (
+          <div className="space-y-4">
+            {announcements.map((announcement) => (
+              <Card key={announcement.id} className="p-4 shadow-card hover:shadow-card-hover transition-smooth">
+                <div className="flex items-start gap-3">
+                  <div className={`w-2 h-2 rounded-full mt-2 ${getPriorityColor(announcement.priority)}`} />
+                  <div className="flex-1">
+                    <div className="flex items-start justify-between mb-1">
+                      <h3 className="font-semibold">{announcement.title}</h3>
+                      <Badge variant="outline" className="text-xs">
+                        {announcement.priority}
+                      </Badge>
+                    </div>
+                    <p className="text-sm text-muted-foreground">{announcement.description}</p>
+                    <p className="text-xs text-muted-foreground mt-2">
+                      {new Date(announcement.created_at).toLocaleDateString()}
+                    </p>
+                  </div>
+                </div>
+              </Card>
+            ))}
+          </div>
+        )}
       </div>
 
       <BottomNav />

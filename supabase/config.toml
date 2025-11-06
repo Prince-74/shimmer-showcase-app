@@ -1,1 +1,10 @@
 project_id = "hkmvgiuichcpyuabgbzb"
+
+[functions.ai-symptom-checker]
+verify_jwt = false
+
+[functions.ai-report-analyzer]
+verify_jwt = false
+
+[functions.ai-medication-checker]
+verify_jwt = false
